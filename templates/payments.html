@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Money Payment</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 30px 15px; }
+        .container { max-width: 450px; margin: 50px auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+        h2 { text-align: center; color: #222; }
+        p { color: #555; line-height: 1.6; }
+        label { display: block; margin: 20px 0 8px; font-weight: bold; }
+        input { width: 100%; padding: 13px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; }
+        button { width: 100%; padding: 14px; margin-top: 20px; background: #087b50; color: white; border: none; border-radius: 6px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #05613e; }
+        .message { padding: 12px; border-radius: 6px; margin-top: 15px; }
+        .error { color: #a40000; background: #ffecec; }
+        .success { color: #075c36; background: #e7f8ee; }
+        .amount { text-align: center; font-size: 28px; font-weight: bold; margin: 20px 0; color: #087b50; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>Mobile Money Payment</h2>
+    <p style="text-align:center;">Pay securely using Paystack Ghana.</p>
+    <div class="amount">GHS 500.00</div>
+
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    {% if payment %}
+        {% if payment.status == 'success' %}
+            <div class="message success">Payment successful!</div>
+        {% elif payment.status == 'pending' %}
+            <div class="message">Your payment is still being confirmed. Please refresh this page later.</div>
+        {% else %}
+            <div class="message error">Payment was not successful.</div>
+        {% endif %}
+        <p><strong>Email:</strong> {{ payment.email }}</p>
+        <p><strong>Amount:</strong> GHS {{ payment.amount }}</p>
+        <p><strong>Reference:</strong> {{ payment.reference }}</p>
+        <p><strong>Status:</strong> {{ payment.get_status_display }}</p>
+        <p><strong>Channel:</strong> {{ payment.channel|default:"Not available" }}</p>
+        <p><a href="{% url 'payments_page' %}">Make another payment</a></p>
+    {% else %}
+        <form method="POST" action="{% url 'initialize_payment' %}">
+            {% csrf_token %}
+            <label for="email">Your email address</label>
+            <input type="email" id="email" name="email" placeholder="example@gmail.com" required>
+            <button type="submit">Pay GHS 10.00</button>
+        </form>
+    {% endif %}
+</div>
+</body>
+</html>
